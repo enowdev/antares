@@ -65,6 +65,8 @@ var catalog = []Info{
 	// fetches the current catalogue; these are only the starting suggestions.
 	{"opencode", "OpenCode Go (Zen)", "opencode", "OPENCODE_API_KEY", "https://opencode.ai/zen/go/v1", true,
 		[]string{"glm-5.2", "kimi-k3", "deepseek-v4-pro", "minimax-m3", "qwen3.8-max"}},
+	{"morse", "Morse", "openai-compatible", "MORSE_API_KEY", "https://inference.trymorse.ai/v1", true,
+		[]string{"z-ai/glm-5.3-uncensored", "moonshotai/kimi-k3.1-pro-uncensored", "deepseek-ai/deepseek-v4.1-flash-uncensored"}},
 	{"ollama", "Ollama (local)", "openai-compatible", "", "http://localhost:11434/v1", false,
 		[]string{"llama3.1", "qwen2.5"}},
 }
