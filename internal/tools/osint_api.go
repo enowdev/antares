@@ -8,9 +8,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -420,11 +422,12 @@ type osintCryptoTool struct{}
 
 func (osintCryptoTool) Name() string { return "osint_crypto" }
 func (osintCryptoTool) Description() string {
-	return "Look up a Bitcoin address's on-chain activity: balance, total received/sent, and transaction " +
-		"count. Keyless (public blockchain data)."
+	return "Look up a Bitcoin or Nano (XNO) address's on-chain activity: for Bitcoin the balance, total " +
+		"received/sent, and transaction count; for Nano (nano_...) the balance, block count, and last " +
+		"activity. Keyless (public blockchain data)."
 }
 func (osintCryptoTool) Schema() map[string]any {
-	return schema(map[string]any{"address": prop("string", "The Bitcoin address to inspect.")}, "address")
+	return schema(map[string]any{"address": prop("string", "The Bitcoin or Nano (nano_...) address to inspect.")}, "address")
 }
 func (osintCryptoTool) RequiresApproval() bool { return false }
 
@@ -438,6 +441,9 @@ func (osintCryptoTool) Execute(ctx context.Context, in Input) Result {
 	addr := strings.TrimSpace(args.Address)
 	if addr == "" {
 		return Errorf("address is required")
+	}
+	if nanoAddressRe.MatchString(addr) {
+		return nanoAccountLookup(ctx, addr)
 	}
 	var d struct {
 		NTx           int   `json:"n_tx"`
@@ -460,6 +466,79 @@ func (osintCryptoTool) Execute(ctx context.Context, in Input) Result {
 	fmt.Fprintf(&b, "Total sent: %.8f BTC\n", btc(d.TotalSent))
 	fmt.Fprintf(&b, "Transactions: %d\n", d.NTx)
 	return Text(b.String())
+}
+
+// Nano (XNO) accounts are looked up on a public, keyless node RPC
+// (https://docs.nano.org/commands/rpc-protocol/#account_info).
+var (
+	nanoAddressRe = regexp.MustCompile(`^(?:nano|xrb)_[13][13-9a-km-uw-z]{59}$`)
+	nanoRPCURL    = "https://node.somenano.com/proxy"
+)
+
+func nanoAccountLookup(ctx context.Context, addr string) Result {
+	tctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	payload, _ := json.Marshal(map[string]string{"action": "account_info", "account": addr})
+	req, err := http.NewRequestWithContext(tctx, "POST", nanoRPCURL, strings.NewReader(string(payload)))
+	if err != nil {
+		return Errorf("crypto lookup failed: %v", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "antares-osint/1.0")
+	resp, err := webClient.Do(req)
+	if err != nil {
+		return Errorf("crypto lookup failed: %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return Errorf("nano node returned HTTP %d", resp.StatusCode)
+	}
+	var d struct {
+		Error             string `json:"error"`
+		Balance           string `json:"balance"`
+		BlockCount        string `json:"block_count"`
+		ModifiedTimestamp string `json:"modified_timestamp"`
+		OpenBlock         string `json:"open_block"`
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err := json.Unmarshal(body, &d); err != nil {
+		return Errorf("crypto lookup failed: %v", err)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "Nano (XNO) address %s\n\n", addr)
+	if d.Error == "Account not found" {
+		b.WriteString("Not opened yet: no blocks on the ledger (it may still have pending receivable funds).\n")
+		return Text(b.String())
+	}
+	if d.Error != "" {
+		return Errorf("nano lookup failed: %s", d.Error)
+	}
+	fmt.Fprintf(&b, "Balance: %s XNO\n", rawToXNO(d.Balance))
+	fmt.Fprintf(&b, "Blocks: %s\n", d.BlockCount)
+	if ts, err := strconv.ParseInt(d.ModifiedTimestamp, 10, 64); err == nil && ts > 0 {
+		fmt.Fprintf(&b, "Last activity: %s\n", time.Unix(ts, 0).UTC().Format(time.RFC3339))
+	}
+	if d.OpenBlock != "" {
+		fmt.Fprintf(&b, "Open block: %s\n", d.OpenBlock)
+	}
+	return Text(b.String())
+}
+
+// rawToXNO renders a raw amount (1 XNO = 10^30 raw) as a decimal XNO string
+// without floating-point rounding, trimming trailing zeros.
+func rawToXNO(raw string) string {
+	n, ok := new(big.Int).SetString(raw, 10)
+	if !ok || n.Sign() < 0 {
+		return raw + " raw"
+	}
+	unit := new(big.Int).Exp(big.NewInt(10), big.NewInt(30), nil)
+	whole, frac := new(big.Int).QuoRem(n, unit, new(big.Int))
+	if frac.Sign() == 0 {
+		return whole.String()
+	}
+	f := strings.TrimRight(fmt.Sprintf("%030s", frac.String()), "0")
+	return whole.String() + "." + f
 }
 
 // ---- helpers ----------------------------------------------------------------
