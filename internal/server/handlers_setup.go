@@ -56,6 +56,16 @@ func setupProviderCatalogue(cfg *config.Config) []setupProvider {
 			},
 		},
 		{
+			ID: "trustedrouter", Label: "TrustedRouter", Kind: "openai-compatible",
+			Hint:    "One key, models from many providers.",
+			KeyHint: "sk-tr-…", KeyURL: "https://trustedrouter.com/console/api-keys?utm_source=antares",
+			BaseURL: "https://api.trustedrouter.com/v1",
+			Models: []string{
+				"anthropic/claude-sonnet-5.6", "openai/gpt-6.2-sol",
+				"google/gemini-3.8-flash", "deepseek/deepseek-v4.1-flash",
+			},
+		},
+		{
 			ID: "anthropic", Label: "Anthropic", Kind: "anthropic",
 			Hint:    "Claude, direct. Extended thinking and prompt caching.",
 			KeyHint: "sk-ant-…", KeyURL: "https://console.anthropic.com/settings/keys",
@@ -293,7 +303,7 @@ func (s *Server) handleSetupTest(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 
-	models, err := client.Models(ctx)
+	models, err := llm.ModelsForKey(ctx, client)
 	if err != nil {
 		if llm.IsAuthError(err) {
 			writeJSON(w, http.StatusOK, map[string]any{
@@ -590,7 +600,7 @@ func (s *Server) handleSetProviderKey(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 
-	models, err := client.Models(ctx)
+	models, err := llm.ModelsForKey(ctx, client)
 	if err != nil {
 		if llm.IsAuthError(err) {
 			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error()})

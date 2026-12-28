@@ -53,6 +53,8 @@ var catalog = []Info{
 		[]string{"gemini-2.5-pro", "gemini-2.5-flash"}},
 	{"openrouter", "OpenRouter", "openai-compatible", "OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", true,
 		[]string{"anthropic/claude-sonnet-5", "openai/gpt-5", "google/gemini-2.5-pro"}},
+	{"trustedrouter", "TrustedRouter", "openai-compatible", "TRUSTEDROUTER_API_KEY", "https://api.trustedrouter.com/v1", true,
+		[]string{"anthropic/claude-sonnet-5.6", "openai/gpt-6.2-sol", "google/gemini-3.8-flash"}},
 	{"groq", "Groq", "openai-compatible", "GROQ_API_KEY", "https://api.groq.com/openai/v1", true,
 		[]string{"llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct"}},
 	{"xai", "xAI Grok", "openai-compatible", "XAI_API_KEY", "https://api.x.ai/v1", true,
