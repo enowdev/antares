@@ -230,6 +230,7 @@ native adapters so reasoning, prompt caching, and vision behave correctly.
 | Provider | Kind | Notes |
 |---|---|---|
 | OpenRouter | `openai-compatible` | Default. Model ids stay slash-qualified. |
+| TrustedRouter | `openai-compatible` | Model ids stay slash-qualified. |
 | OpenAI | `openai` | |
 | Anthropic | `anthropic` | Extended thinking, prompt caching |
 | Google Gemini | `gemini` | Thinking budgets |

@@ -37,7 +37,7 @@ func (c *openAIClient) headers() map[string]string {
 			h["Authorization"] = "Bearer " + c.opts.APIKey
 		}
 	}
-	if strings.Contains(c.opts.BaseURL, "openrouter.ai") {
+	if strings.Contains(c.opts.BaseURL, "openrouter.ai") || isTrustedRouter(c.opts.BaseURL) {
 		h["HTTP-Referer"] = "https://github.com/enowdev/antares"
 		h["X-Title"] = "Antares"
 	}
@@ -432,7 +432,14 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 			} `json:"architecture"`
 		} `json:"data"`
 	}
-	if err := c.opts.doJSON(ctx, "GET", c.opts.BaseURL+"/models", nil, c.headers(), &raw); err != nil {
+	path, headers := "/models", c.headers()
+	if isTrustedRouter(c.opts.BaseURL) {
+		// The list is public, so it needs no key. Unfiltered it also holds
+		// image, audio and embedding models.
+		path += "?output_modalities=text&view=compact"
+		delete(headers, "Authorization")
+	}
+	if err := c.opts.doJSON(ctx, "GET", c.opts.BaseURL+path, nil, headers, &raw); err != nil {
 		return nil, err
 	}
 	out := make([]ModelInfo, 0, len(raw.Data))
@@ -458,6 +465,21 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 		out = append(out, info)
 	}
 	return out, nil
+}
+
+func isTrustedRouter(baseURL string) bool {
+	return officialHost(baseURL) == "api.trustedrouter.com"
+}
+
+// ModelsForKey lists models for a caller that also wants the key checked.
+// TrustedRouter's list answers without one, so its /key endpoint is asked first.
+func ModelsForKey(ctx context.Context, client Client) ([]ModelInfo, error) {
+	if c, ok := client.(*openAIClient); ok && isTrustedRouter(c.opts.BaseURL) {
+		if err := c.opts.doJSON(ctx, "GET", c.opts.BaseURL+"/key", nil, c.headers(), nil); err != nil {
+			return nil, err
+		}
+	}
+	return client.Models(ctx)
 }
 
 func (c *openAIClient) Embed(ctx context.Context, model string, inputs []string) ([][]float32, error) {

@@ -798,6 +798,7 @@ type VendorInfo struct {
 // internal/server/handlers_setup.go and internal/providers/catalog.go.
 var vendors = map[string]VendorInfo{
 	"openrouter":     {ID: "openrouter", Label: "OpenRouter", Kind: "openai-compatible", BaseURL: "https://openrouter.ai/api/v1"},
+	"trustedrouter":  {ID: "trustedrouter", Label: "TrustedRouter", Kind: "openai-compatible", BaseURL: "https://api.trustedrouter.com/v1"},
 	"anthropic":      {ID: "anthropic", Label: "Anthropic", Kind: "anthropic", BaseURL: "https://api.anthropic.com/v1"},
 	"claude":         {ID: "anthropic", Label: "Anthropic", Kind: "anthropic", BaseURL: "https://api.anthropic.com/v1"},
 	"openai":         {ID: "openai", Label: "OpenAI", Kind: "openai", BaseURL: "https://api.openai.com/v1"},
@@ -861,7 +862,8 @@ func Vendor(name string) (VendorInfo, bool) {
 func VendorByBaseURL(baseURL string) (VendorInfo, bool) {
 	u := strings.ToLower(baseURL)
 	for _, h := range []struct{ host, vendor string }{
-		{"openrouter.ai", "openrouter"}, {"api.anthropic.com", "anthropic"}, {"api.openai.com", "openai"},
+		{"openrouter.ai", "openrouter"}, {"api.trustedrouter.com", "trustedrouter"},
+		{"api.anthropic.com", "anthropic"}, {"api.openai.com", "openai"},
 		{"generativelanguage.googleapis.com", "gemini"}, {"api.z.ai", "zai"}, {"open.bigmodel.cn", "zai"},
 		{"opencode.ai", "opencode"}, {"api.deepseek.com", "deepseek"}, {"api.groq.com", "groq"},
 		{"api.x.ai", "xai"}, {"api.mistral.ai", "mistral"}, {"api.together.xyz", "together"},
@@ -881,7 +883,7 @@ func VendorByBaseURL(baseURL string) (VendorInfo, bool) {
 // provider must not take one. Duplicated here because migrate cannot import
 // server; a server test asserts the two lists match.
 var CatalogueProviderIDs = []string{
-	"openrouter", "anthropic", "openai", "gemini", "zai", "opencode", "ollama",
+	"openrouter", "trustedrouter", "anthropic", "openai", "gemini", "zai", "opencode", "ollama",
 	"lmstudio", "azure", "bedrock", "vertex", "copilot", "codex", "custom",
 }
 
