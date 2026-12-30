@@ -55,6 +55,8 @@ var catalog = []Info{
 		[]string{"anthropic/claude-sonnet-5", "openai/gpt-5", "google/gemini-2.5-pro"}},
 	{"trustedrouter", "TrustedRouter", "openai-compatible", "TRUSTEDROUTER_API_KEY", "https://api.trustedrouter.com/v1", true,
 		[]string{"anthropic/claude-sonnet-5.6", "openai/gpt-6.2-sol", "google/gemini-3.8-flash"}},
+	{"martllm", "MartLLM", "openai-compatible", "MARTLLM_API_KEY", "https://api.martllm.com/v1", true,
+		[]string{"deepseek/deepseek-chat", "moonshotai/kimi-k2.6", "google/gemini-2.5-pro"}},
 	{"groq", "Groq", "openai-compatible", "GROQ_API_KEY", "https://api.groq.com/openai/v1", true,
 		[]string{"llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct"}},
 	{"xai", "xAI Grok", "openai-compatible", "XAI_API_KEY", "https://api.x.ai/v1", true,
