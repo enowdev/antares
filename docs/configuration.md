@@ -68,6 +68,22 @@ providers:
 | `opencode` | OpenCode Go (Zen) — routes each model to the wire format it needs |
 | `custom` | Anything else with a `base_url` |
 
+A provider that Antares has no preset for goes under `providers:` with the
+`custom` kind (or `openai-compatible` for any OpenAI-style endpoint). Select it
+with `model.provider` and `model.default`:
+
+```yaml
+model:
+  provider: myprovider
+  default: some-model-id
+
+providers:
+  myprovider:
+    kind: custom
+    base_url: https://api.example.com/v1
+    api_key: …            # or set it from the environment
+```
+
 `opencode` exists because OpenCode Zen serves two wire formats from one base
 URL, chosen per model: MiniMax and Qwen speak the Anthropic Messages API
 (`/messages`, `x-api-key`), everything else speaks OpenAI Chat Completions
