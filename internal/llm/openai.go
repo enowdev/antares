@@ -419,6 +419,7 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 		Data []struct {
 			ID            string `json:"id"`
 			Name          string `json:"name"`
+			Type          string `json:"type"`
 			ContextLength int    `json:"context_length"`
 			TopProvider   *struct {
 				MaxCompletionTokens int `json:"max_completion_tokens"`
@@ -443,7 +444,12 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 		return nil, err
 	}
 	out := make([]ModelInfo, 0, len(raw.Data))
+	textOnly := officialHost(c.opts.BaseURL) == "api.aiapi.network"
 	for _, m := range raw.Data {
+		// AI API lists image, video, audio and embedding models too.
+		if textOnly && m.Type != "text" {
+			continue
+		}
 		info := ModelInfo{
 			ID: m.ID, Name: firstNonEmpty(m.Name, m.ID),
 			Provider: c.opts.ProviderID, ContextWindow: m.ContextLength, Tools: true,
