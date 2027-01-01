@@ -810,6 +810,7 @@ var vendors = map[string]VendorInfo{
 	"glm":            {ID: "zai", Label: "Z.ai GLM", Kind: "anthropic", BaseURL: "https://api.z.ai/api/anthropic/v1"},
 	"zhipu":          {ID: "zai", Label: "Z.ai GLM", Kind: "anthropic", BaseURL: "https://api.z.ai/api/anthropic/v1"},
 	"opencode":       {ID: "opencode", Label: "OpenCode Go (Zen)", Kind: "opencode", BaseURL: "https://opencode.ai/zen/go/v1"},
+	"aiapi-network":  {ID: "aiapi-network", Label: "AI API (aiapi.network)", Kind: "openai-compatible", BaseURL: "https://api.aiapi.network/v1"},
 	"ollama":         {ID: "ollama", Label: "Ollama", Kind: "openai-compatible", BaseURL: "http://127.0.0.1:11434/v1"},
 	"lmstudio":       {ID: "lmstudio", Label: "LM Studio", Kind: "openai-compatible", BaseURL: "http://127.0.0.1:1234/v1"},
 	"lm-studio":      {ID: "lmstudio", Label: "LM Studio", Kind: "openai-compatible", BaseURL: "http://127.0.0.1:1234/v1"},
@@ -863,7 +864,7 @@ func Vendor(name string) (VendorInfo, bool) {
 func VendorByBaseURL(baseURL string) (VendorInfo, bool) {
 	u := strings.ToLower(baseURL)
 	for _, h := range []struct{ host, vendor string }{
-		{"openrouter.ai", "openrouter"}, {"api.trustedrouter.com", "trustedrouter"}, {"api.martllm.com", "martllm"},
+		{"openrouter.ai", "openrouter"}, {"api.trustedrouter.com", "trustedrouter"}, {"api.martllm.com", "martllm"}, {"api.aiapi.network", "aiapi-network"},
 		{"api.anthropic.com", "anthropic"}, {"api.openai.com", "openai"},
 		{"generativelanguage.googleapis.com", "gemini"}, {"api.z.ai", "zai"}, {"open.bigmodel.cn", "zai"},
 		{"opencode.ai", "opencode"}, {"api.deepseek.com", "deepseek"}, {"api.groq.com", "groq"},
@@ -884,7 +885,7 @@ func VendorByBaseURL(baseURL string) (VendorInfo, bool) {
 // provider must not take one. Duplicated here because migrate cannot import
 // server; a server test asserts the two lists match.
 var CatalogueProviderIDs = []string{
-	"openrouter", "trustedrouter", "martllm", "anthropic", "openai", "gemini", "zai", "opencode", "ollama",
+	"openrouter", "trustedrouter", "martllm", "aiapi-network", "anthropic", "openai", "gemini", "zai", "opencode", "ollama",
 	"lmstudio", "azure", "bedrock", "vertex", "copilot", "codex", "custom",
 }
 

@@ -232,6 +232,7 @@ native adapters so reasoning, prompt caching, and vision behave correctly.
 | OpenRouter | `openai-compatible` | Default. Model ids stay slash-qualified. |
 | TrustedRouter | `openai-compatible` | Model ids stay slash-qualified. |
 | MartLLM | `openai-compatible` | Model ids stay slash-qualified. |
+| AI API (aiapi.network) | `openai-compatible` | Bare model ids, such as `glm-5.3-flash`. |
 | OpenAI | `openai` | |
 | Anthropic | `anthropic` | Extended thinking, prompt caching |
 | Google Gemini | `gemini` | Thinking budgets |

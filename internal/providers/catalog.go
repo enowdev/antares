@@ -73,6 +73,8 @@ var catalog = []Info{
 		[]string{"z-ai/glm-5.3-uncensored", "moonshotai/kimi-k3.1-pro-uncensored", "deepseek-ai/deepseek-v4.1-flash-uncensored"}},
 	{"infer", "Infer", "openai-compatible", "INFER_API_KEY", "https://infer.flow7.org/v1", true,
 		[]string{"infer/claude-sonnet-5-6:low-cost", "infer/gpt-6.3-astra:low-cost", "infer/grok-4.7:low-cost"}},
+	{"aiapi-network", "AI API (aiapi.network)", "openai-compatible", "AIAPI_NETWORK_API_KEY", "https://api.aiapi.network/v1", true,
+		[]string{"deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra"}},
 	{"ollama", "Ollama (local)", "openai-compatible", "", "http://localhost:11434/v1", false,
 		[]string{"llama3.1", "qwen2.5"}},
 }

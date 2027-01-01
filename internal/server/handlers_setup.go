@@ -115,6 +115,13 @@ func setupProviderCatalogue(cfg *config.Config) []setupProvider {
 			},
 		},
 		{
+			ID: "aiapi-network", Label: "AI API (aiapi.network)", Kind: "openai-compatible",
+			Hint:    "One key, models from several labs.",
+			KeyHint: "aiapi_…", KeyURL: "https://aiapi.network/keys",
+			BaseURL: "https://api.aiapi.network/v1",
+			Models:  []string{"deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra"},
+		},
+		{
 			ID: "ollama", Label: "Ollama", Kind: "openai-compatible",
 			Hint:    "Runs on this machine. No key needed.",
 			BaseURL: "http://127.0.0.1:11434/v1", Local: true,

@@ -190,6 +190,14 @@ func (c *openAIClient) buildBody(req Request, stream bool) map[string]any {
 		}
 	}
 	mergeEncoded(body, OfficialReasoning(c.opts.Kind, c.opts.BaseURL, req.Model).Encode(req.ReasoningEffort))
+	if req.ReasoningEffort == "" && req.MaxTokens > 0 && req.MaxTokens <= 4000 && officialHost(c.opts.BaseURL) == "api.aiapi.network" {
+		// These models think by default, and the thinking counts against max_tokens,
+		// so titles and checks with a small limit came back empty.
+		switch req.Model {
+		case "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra":
+			body["reasoning_effort"] = "none"
+		}
+	}
 	for k, v := range req.Extra {
 		body[k] = v
 	}
@@ -419,6 +427,7 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 		Data []struct {
 			ID            string `json:"id"`
 			Name          string `json:"name"`
+			Type          string `json:"type"`
 			ContextLength int    `json:"context_length"`
 			TopProvider   *struct {
 				MaxCompletionTokens int `json:"max_completion_tokens"`
@@ -443,7 +452,12 @@ func (c *openAIClient) Models(ctx context.Context) ([]ModelInfo, error) {
 		return nil, err
 	}
 	out := make([]ModelInfo, 0, len(raw.Data))
+	textOnly := officialHost(c.opts.BaseURL) == "api.aiapi.network"
 	for _, m := range raw.Data {
+		// AI API lists image, video, audio and embedding models too.
+		if textOnly && m.Type != "text" {
+			continue
+		}
 		info := ModelInfo{
 			ID: m.ID, Name: firstNonEmpty(m.Name, m.ID),
 			Provider: c.opts.ProviderID, ContextWindow: m.ContextLength, Tools: true,

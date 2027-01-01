@@ -61,7 +61,7 @@ providers:
 
 | `kind` | Behaviour |
 |---|---|
-| `openai-compatible` | The default shape. OpenRouter, TrustedRouter, MartLLM, Together, Groq, Ollama, LM Studio, vLLM |
+| `openai-compatible` | The default shape. OpenRouter, TrustedRouter, MartLLM, AI API (aiapi.network), Together, Groq, Ollama, LM Studio, vLLM |
 | `openai` | OpenAI proper |
 | `anthropic` | Extended thinking and prompt caching |
 | `gemini` | Thinking budgets |
