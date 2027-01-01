@@ -66,6 +66,16 @@ func setupProviderCatalogue(cfg *config.Config) []setupProvider {
 			},
 		},
 		{
+			ID: "martllm", Label: "MartLLM", Kind: "openai-compatible",
+			Hint:    "One key, chat models from many makers.",
+			KeyHint: "mart_…", KeyURL: "https://martllm.com/signup?ref=agent:antares&next=/dashboard/keys",
+			BaseURL: "https://api.martllm.com/v1",
+			Models: []string{
+				"deepseek/deepseek-chat", "moonshotai/kimi-k2.6",
+				"google/gemini-2.5-pro", "minimax/minimax-m2.5",
+			},
+		},
+		{
 			ID: "anthropic", Label: "Anthropic", Kind: "anthropic",
 			Hint:    "Claude, direct. Extended thinking and prompt caching.",
 			KeyHint: "sk-ant-…", KeyURL: "https://console.anthropic.com/settings/keys",
