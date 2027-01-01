@@ -190,6 +190,14 @@ func (c *openAIClient) buildBody(req Request, stream bool) map[string]any {
 		}
 	}
 	mergeEncoded(body, OfficialReasoning(c.opts.Kind, c.opts.BaseURL, req.Model).Encode(req.ReasoningEffort))
+	if req.ReasoningEffort == "" && req.MaxTokens > 0 && req.MaxTokens <= 4000 && officialHost(c.opts.BaseURL) == "api.aiapi.network" {
+		// These models think by default, and the thinking counts against max_tokens,
+		// so titles and checks with a small limit came back empty.
+		switch req.Model {
+		case "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra":
+			body["reasoning_effort"] = "none"
+		}
+	}
 	for k, v := range req.Extra {
 		body[k] = v
 	}
