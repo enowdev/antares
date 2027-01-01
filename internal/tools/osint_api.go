@@ -472,7 +472,7 @@ func (osintCryptoTool) Execute(ctx context.Context, in Input) Result {
 // (https://docs.nano.org/commands/rpc-protocol/#account_info).
 var (
 	nanoAddressRe = regexp.MustCompile(`^(?:nano|xrb)_[13][13-9a-km-uw-z]{59}$`)
-	nanoRPCURL    = "https://node.somenano.com/proxy"
+	nanoRPCURL    = "https://rainstorm.city/api"
 )
 
 func nanoAccountLookup(ctx context.Context, addr string) Result {
